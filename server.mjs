@@ -24,6 +24,10 @@ export function normalizeUrl(value) {
 }
 
 export function downloadError(message) {
+  if (/not a bot|confirm you.?re not a bot/i.test(message))
+    return 'YouTube ограничил доступ с сервера сайта. Попробуйте позже. Некоторые видео доступны только при локальном запуске.';
+  if (/confirm your age|age.restricted|age verification/i.test(message))
+    return 'Для этого видео платформа требует подтверждения возраста. Сайт не поддерживает вход.';
   if (/sign in to confirm|login required|log in|login to|authentication|cookies|private video|private account/i.test(message))
     return 'Платформа требует вход или видео закрыто. Используйте общедоступную ссылку на видео.';
   if (/429|too many requests|rate.limit/i.test(message))

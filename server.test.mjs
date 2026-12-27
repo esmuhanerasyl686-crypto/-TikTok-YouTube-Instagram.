@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createServer, normalizeUrl, downloadError } from './server.mjs';
 
 test('Различает причины ошибки загрузки', () => {
+  assert.match(downloadError("Sign in to confirm you’re not a bot"), /YouTube ограничил/);
+  assert.match(downloadError('Sign in to confirm your age'), /возраста/);
   assert.match(downloadError('Sign in to confirm your age'), /вход/);
   assert.match(downloadError('HTTP Error 429: Too Many Requests'), /ограничила/);
   assert.match(downloadError('HTTP Error 403: Forbidden'), /отказала/);
