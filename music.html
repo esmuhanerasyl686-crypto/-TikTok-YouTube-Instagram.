@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10111a">
+<title>Поиск музыки — Video Studio</title>
+<meta name="description" content="Поиск треков в музыкальной библиотеке Video Studio.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/">Video<span class="brand-accent">Studio</span></a><a class="nav-link" href="/">← Видео</a></header>
+<main class="music-main">
+<section class="panel">
+<div class="step">МУЗЫКА</div>
+<h1>Поиск треков</h1>
+<p class="music-muted">Найди трек по названию или исполнителю и выбери доступный вариант.</p>
+<form id="music-form" class="input-row">
+<label class="sr-only" for="query">Название или исполнитель</label>
+<div class="input-wrap"><input id="query" type="search" placeholder="Название трека или исполнитель" maxlength="200"></div>
+<button type="submit">Найти</button>
+</form>
+<p id="music-status" class="music-muted" role="status" aria-live="polite"></p>
+<div id="tracks"></div>
+</section>
+<p class="music-muted">В библиотеке доступны только файлы, добавленные владельцем с разрешением на скачивание.</p>
+<a class="nav-link" href="https://open.spotify.com/search/" id="spotify" target="_blank" rel="noopener noreferrer">Искать в Spotify ↗</a>
+</main>
+<script type="module" src="/music.js"></script>
+</body>
+</html>

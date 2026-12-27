@@ -30,6 +30,12 @@ test('Страница и сообщения сервера', async () => {
     assert.equal(page.status, 200);
     assert.match(await page.text(), /Video Studio/);
     for (const asset of ['/style.css', '/app.js']) assert.equal((await fetch(base + asset)).status, 200);
+    const music = await fetch(base + '/music');
+    assert.equal(music.status, 200);
+    assert.match(await music.text(), /Поиск треков/);
+    assert.equal((await fetch(base + '/music.js')).status, 200);
+    assert.ok(Array.isArray(await (await fetch(base + '/api/music')).json()));
+    assert.equal((await fetch(base + '/api/music/file/missing')).status, 404);
     const invalid = await fetch(base + '/api/info', { method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: 'https://example.com' }) });
     assert.equal(invalid.status, 400);
