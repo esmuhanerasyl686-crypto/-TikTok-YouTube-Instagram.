@@ -23,6 +23,22 @@ export function normalizeUrl(value) {
   return url.href;
 }
 
+export function downloadError(message) {
+  if (/sign in to confirm|login required|log in|login to|authentication|cookies|private video|private account/i.test(message))
+    return 'Платформа требует вход или видео закрыто. Используйте общедоступную ссылку на видео.';
+  if (/429|too many requests|rate.limit/i.test(message))
+    return 'Платформа временно ограничила запросы. Попробуйте позже.';
+  if (/403|forbidden/i.test(message))
+    return 'Платформа отказала серверу в доступе к видео. Попробуйте позже или другую общедоступную ссылку.';
+  if (/javascript runtime|js runtime|\bejs\b|challenge solver/i.test(message))
+    return 'Не удалось подготовить компонент для YouTube. Администратору нужно проверить обновление сервера.';
+  if (/ffmpeg|ffprobe/i.test(message))
+    return 'Не удалось объединить видео и звук. Попробуйте другое качество.';
+  if (/not available|unavailable|removed|does not exist|no video|unsupported url/i.test(message))
+    return 'Видео удалено, недоступно в регионе сервера или ссылка не ведёт на отдельное видео.';
+  return 'Не удалось получить видео. Проверьте общедоступность ссылки и попробуйте позже.';
+}
+
 function run(args, timeout = 90000) {
   return new Promise((resolve, reject) => {
     const tool = process.env.YTDLP_PATH || (existsSync(localYt) ? localYt : 'yt-dlp');
@@ -44,9 +60,7 @@ function run(args, timeout = 90000) {
     child.on('error', () => finish(new Error('Не найден yt-dlp. Установите его по инструкции в README.')));
     child.on('close', code => {
       if (code === 0) finish(null, out);
-      else finish(new Error(/ffmpeg|ffprobe/i.test(err)
-        ? 'Для этого формата нужен FFmpeg. Проверьте установку.'
-        : 'Видео недоступно или сервис не ответил. Проверьте ссылку и попробуйте позже.'));
+      else finish(new Error(downloadError(err)));
     });
   });
 }
@@ -115,7 +129,7 @@ export function createServer() {
         if (format === 'mp3') args.push('-x', '--audio-format', 'mp3');
         else {
           const cap = height === 'best' ? '' : `[height<=${height}]`;
-          args.push('-f', `bv*${cap}+ba/b${cap}`, '--merge-output-format', 'mp4', '--recode-video', 'mp4');
+          args.push('-f', `bv*${cap}+ba/b${cap}`, '--merge-output-format', 'mp4', '--remux-video', 'mp4');
         }
         await run([...args, '--', url], 600000);
         const files = await fs.readdir(temp);
