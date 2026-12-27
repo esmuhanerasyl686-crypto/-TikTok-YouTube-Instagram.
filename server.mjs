@@ -93,6 +93,22 @@ let active = 0;
 export function createServer() {
   return http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
+    if (req.method === 'GET' && pathname === '/api/music/search') {
+      const term = new URL(req.url, 'http://localhost').searchParams.get('q')?.trim() || '';
+      if (!term || term.length > 200) { json(res, 400, { error: 'Введите название трека.' }); return; }
+      try {
+        const url = new URL('https://itunes.apple.com/search');
+        url.search = new URLSearchParams({ term, media: 'music', entity: 'song', limit: '20' });
+        const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        const tracks = (data.results || []).filter(t => t.kind === 'song' && t.trackName && t.artistName &&
+          typeof t.trackViewUrl === 'string' && /^https:\/\/(music|itunes)\.apple\.com\//.test(t.trackViewUrl))
+          .map(t => ({ title: t.trackName, artist: t.artistName, duration: t.trackTimeMillis || 0, url: t.trackViewUrl }));
+        json(res, 200, tracks);
+      } catch { json(res, 503, { error: 'Каталог Apple Music временно недоступен. Попробуйте позже.' }); }
+      return;
+    }
     if (req.method === 'GET' && pathname === '/api/music') {
       try {
         const catalog = await musicCatalog();

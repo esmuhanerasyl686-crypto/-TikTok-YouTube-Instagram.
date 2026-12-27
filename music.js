@@ -4,37 +4,59 @@ const status = document.querySelector('#music-status');
 const tracks = document.querySelector('#tracks');
 const spotify = document.querySelector('#spotify');
 let catalog = [];
-function render() {
-  const term = query.value.trim().toLocaleLowerCase('ru');
-  spotify.href = 'https://open.spotify.com/search/' + encodeURIComponent(query.value.trim());
-  const matches = catalog.filter(t => (t.title + ' ' + t.artist).toLocaleLowerCase('ru').includes(term));
-  tracks.replaceChildren();
-  status.textContent = matches.length ? 'Найдено треков: ' + matches.length :
-    catalog.length ? 'Ничего не найдено. Попробуй другое название.' : 'Музыкальная библиотека пока пуста.';
+let request = 0;
+function addCard(title, artist, duration) {
+  const card = document.createElement('article');
+  card.className = 'track-card';
+  const heading = document.createElement('h3');
+  heading.textContent = title;
+  const sub = document.createElement('p');
+  sub.className = 'music-muted';
+  const seconds = Math.round(duration / 1000);
+  sub.textContent = artist + (seconds ? ' · ' + Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0') : '');
+  card.append(heading, sub);
+  tracks.append(card);
+  return card;
+}
+function addLink(card, label, href, external = false) {
+  const link = document.createElement('a');
+  link.className = 'track-download';
+  link.textContent = label;
+  link.href = href;
+  if (external) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+  else link.setAttribute('download', '');
+  card.append(link);
+}
+function showLocal(term) {
+  const matches = catalog.filter(t => (t.title + ' ' + t.artist).toLocaleLowerCase('ru').includes(term.toLocaleLowerCase('ru')));
   for (const track of matches) {
-    const card = document.createElement('article');
-    card.className = 'track-card';
-    const title = document.createElement('h3');
-    title.textContent = track.title;
-    const artist = document.createElement('p');
-    artist.className = 'music-muted';
-    artist.textContent = track.artist;
-    card.append(title, artist);
-    for (const variant of track.variants) {
-      const link = document.createElement('a');
-      link.className = 'track-download';
-      link.href = '/api/music/file/' + encodeURIComponent(variant.id);
-      link.textContent = '↓ ' + variant.label;
-      link.setAttribute('download', '');
-      card.append(link);
+    const card = addCard(track.title, track.artist, 0);
+    for (const variant of track.variants) addLink(card, '↓ ' + variant.label, '/api/music/file/' + encodeURIComponent(variant.id));
+  }
+  return matches.length;
+}
+async function search() {
+  const term = query.value.trim();
+  const current = ++request;
+  spotify.href = 'https://open.spotify.com/search/' + encodeURIComponent(term);
+  tracks.replaceChildren();
+  if (!term) { status.textContent = 'Введи название трека или исполнителя.'; return; }
+  status.textContent = 'Ищем треки…';
+  const localCount = showLocal(term);
+  try {
+    const response = await fetch('/api/music/search?q=' + encodeURIComponent(term));
+    const data = await response.json();
+    if (current !== request) return;
+    if (!response.ok) throw new Error(data.error || 'Ошибка поиска.');
+    for (const track of data) {
+      const card = addCard(track.title, track.artist, track.duration);
+      addLink(card, 'Apple Music ↗', track.url, true);
     }
-    tracks.append(card);
+    status.textContent = data.length || localCount ? 'Найдено: ' + (data.length + localCount) + '. Ссылки Apple Music открывают официальный каталог.' : 'Ничего не найдено. Попробуй другое название.';
+  } catch (error) {
+    if (current === request) status.textContent = (localCount ? 'Локальные файлы найдены. ' : '') + error.message;
   }
 }
-form.addEventListener('submit', e => { e.preventDefault(); render(); });
-try {
-  const response = await fetch('/api/music');
-  if (!response.ok) throw new Error();
-  catalog = await response.json();
-  render();
-} catch { status.textContent = 'Не удалось загрузить библиотеку. Обнови страницу.'; }
+form.addEventListener('submit', e => { e.preventDefault(); search(); });
+status.textContent = 'Введи название трека или исполнителя.';
+fetch('/api/music').then(r => r.json()).then(data => { if (Array.isArray(data)) catalog = data; }).catch(() => {});
