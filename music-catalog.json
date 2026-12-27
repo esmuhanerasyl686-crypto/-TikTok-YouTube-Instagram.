@@ -1,1 +1,6 @@
-[]
+[
+  {"title":"Ночные огни / Night Lights","artist":"Video Studio · оригинальная инструментальная","variants":[{"id":"night-lights-mp3","file":"night-lights.mp3","label":"MP3 · 128 кбит/с"}]},
+  {"title":"Утренний воздух / Morning Air","artist":"Video Studio · оригинальная инструментальная","variants":[{"id":"morning-air-mp3","file":"morning-air.mp3","label":"MP3 · 128 кбит/с"}]},
+  {"title":"Тихий дождь / Soft Rain","artist":"Video Studio · оригинальная инструментальная","variants":[{"id":"soft-rain-mp3","file":"soft-rain.mp3","label":"MP3 · 128 кбит/с"}]},
+  {"title":"Городские шаги / City Steps","artist":"Video Studio · оригинальная инструментальная","variants":[{"id":"city-steps-mp3","file":"city-steps.mp3","label":"MP3 · 128 кбит/с"}]}
+]

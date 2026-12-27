@@ -35,6 +35,15 @@ test('Страница и сообщения сервера', async () => {
     assert.match(await music.text(), /Поиск треков/);
     assert.equal((await fetch(base + '/music.js')).status, 200);
     assert.ok(Array.isArray(await (await fetch(base + '/api/music')).json()));
+    const catalog = await (await fetch(base + '/api/music')).json();
+    assert.ok(catalog.length >= 4);
+    for (const track of catalog) {
+      for (const variant of track.variants) {
+        const file = await fetch(base + '/api/music/file/' + variant.id);
+        assert.equal(file.status, 200);
+        assert.ok((await file.arrayBuffer()).byteLength > 1000);
+      }
+    }
     assert.equal((await fetch(base + '/api/music/file/missing')).status, 404);
     assert.equal((await fetch(base + '/api/music/search?q=')).status, 400);
     const invalid = await fetch(base + '/api/info', { method: 'POST',

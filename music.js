@@ -35,6 +35,11 @@ function showLocal(term) {
   }
   return matches.length;
 }
+function showLibrary() {
+  tracks.replaceChildren();
+  showLocal('');
+  status.textContent = catalog.length ? 'Бесплатные оригинальные инструментальные треки. Нажми MP3 для скачивания.' : 'Библиотека пока пуста.';
+}
 async function search() {
   const term = query.value.trim();
   const current = ++request;
@@ -57,6 +62,8 @@ async function search() {
     if (current === request) status.textContent = (localCount ? 'Локальные файлы найдены. ' : '') + error.message;
   }
 }
-form.addEventListener('submit', e => { e.preventDefault(); search(); });
-status.textContent = 'Введи название трека или исполнителя.';
-fetch('/api/music').then(r => r.json()).then(data => { if (Array.isArray(data)) catalog = data; }).catch(() => {});
+form.addEventListener('submit', e => { e.preventDefault(); if (!query.value.trim()) { ++request; showLibrary(); } else search(); });
+status.textContent = 'Загружаем библиотеку…';
+fetch('/api/music').then(r => r.json()).then(data => {
+  if (Array.isArray(data)) { catalog = data; if (!request) showLibrary(); }
+}).catch(() => { status.textContent = 'Не удалось загрузить библиотеку.'; });
