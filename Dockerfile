@@ -5,6 +5,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 python3
     && rm -rf /var/lib/apt/lists/*
 ENV PATH="/opt/video-tools/bin:$PATH" HOST=0.0.0.0
 WORKDIR /app
-COPY package.json server.mjs index.html app.js style.css music.html music.js music-catalog.json ./
-COPY music-files ./music-files
+COPY package.json server.mjs index.html app.js style.css ./
 CMD ["node", "server.mjs"]

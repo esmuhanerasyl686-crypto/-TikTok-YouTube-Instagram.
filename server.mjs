@@ -81,55 +81,10 @@ function json(res, status, data) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(data));
 }
-async function musicCatalog() {
-  const raw = await fs.readFile(path.join(root, 'music-catalog.json'), 'utf8');
-  return JSON.parse(raw.replace(/^\uFEFF/, ''));
-}
-function validVariant(v) {
-  return v && typeof v.id === 'string' && /^[a-zA-Z0-9_-]+$/.test(v.id) &&
-    typeof v.file === 'string' && /^[a-zA-Z0-9_-]+\.(mp3|m4a|wav|ogg)$/i.test(v.file);
-}
 let active = 0;
 export function createServer() {
   return http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
-    if (req.method === 'GET' && pathname === '/api/music/search') {
-      const term = new URL(req.url, 'http://localhost').searchParams.get('q')?.trim() || '';
-      if (!term || term.length > 200) { json(res, 400, { error: 'Введите название трека.' }); return; }
-      try {
-        const url = new URL('https://itunes.apple.com/search');
-        url.search = new URLSearchParams({ term, media: 'music', entity: 'song', limit: '20' });
-        const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
-        if (!response.ok) throw new Error();
-        const data = await response.json();
-        const tracks = (data.results || []).filter(t => t.kind === 'song' && t.trackName && t.artistName &&
-          typeof t.trackViewUrl === 'string' && /^https:\/\/(music|itunes)\.apple\.com\//.test(t.trackViewUrl))
-          .map(t => ({ title: t.trackName, artist: t.artistName, duration: t.trackTimeMillis || 0, url: t.trackViewUrl }));
-        json(res, 200, tracks);
-      } catch { json(res, 503, { error: 'Каталог Apple Music временно недоступен. Попробуйте позже.' }); }
-      return;
-    }
-    if (req.method === 'GET' && pathname === '/api/music') {
-      try {
-        const catalog = await musicCatalog();
-        json(res, 200, catalog.filter(t => typeof t.title === 'string' && typeof t.artist === 'string' && Array.isArray(t.variants))
-          .map(t => ({ title: t.title, artist: t.artist, variants: t.variants.filter(validVariant).map(v => ({ id: v.id, label: String(v.label || v.file.split('.').pop()) })) })));
-      } catch { json(res, 500, { error: 'Не удалось загрузить библиотеку.' }); }
-      return;
-    }
-    if (req.method === 'GET' && pathname.startsWith('/api/music/file/')) {
-      try {
-        const id = pathname.slice('/api/music/file/'.length);
-        const catalog = await musicCatalog();
-        const variant = catalog.flatMap(t => Array.isArray(t.variants) ? t.variants : []).find(v => validVariant(v) && v.id === id);
-        if (!variant) throw new Error();
-        const file = path.join(root, 'music-files', variant.file);
-        const data = await fs.readFile(file);
-        res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Disposition': 'attachment; filename="' + variant.file + '"' });
-        res.end(data);
-      } catch { json(res, 404, { error: 'Файл недоступен.' }); }
-      return;
-    }
     if (req.method === 'GET' && ['/robots.txt', '/sitemap.xml'].includes(pathname)) {
       let publicUrl;
       try {
@@ -142,12 +97,12 @@ export function createServer() {
       } else if (publicUrl) {
         const escaped = publicUrl.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
         res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });
-        res.end('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + escaped + '</loc></url><url><loc>' + escaped + 'music</loc></url></urlset>');
+        res.end('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + escaped + '</loc></url></urlset>');
       } else { res.writeHead(404); res.end(); }
       return;
     }
-    if (req.method === 'GET' && ['/', '/app.js', '/style.css', '/music', '/music.js'].includes(pathname)) {
-      const file = pathname === '/' ? 'index.html' : pathname === '/music' ? 'music.html' : pathname.slice(1);
+    if (req.method === 'GET' && ['/', '/app.js', '/style.css'].includes(pathname)) {
+      const file = pathname === '/' ? 'index.html' : pathname.slice(1);
       const type = file.endsWith('.html') ? 'text/html' : file.endsWith('.js') ? 'text/javascript' : 'text/css';
       try { res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' }); res.end(await fs.readFile(path.join(root, file))); }
       catch { res.end(); }
