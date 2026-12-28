@@ -3,22 +3,21 @@ import assert from 'node:assert/strict';
 import { createServer, normalizeUrl, downloadError } from './server.mjs';
 
 test('Различает причины ошибки загрузки', () => {
-  assert.match(downloadError("Sign in to confirm you’re not a bot"), /YouTube ограничил/);
+  assert.match(downloadError("Sign in to confirm you’re not a bot"), /ограничила/);
   assert.match(downloadError('Sign in to confirm your age'), /возраста/);
   assert.match(downloadError('Sign in to confirm your age'), /вход/);
   assert.match(downloadError('HTTP Error 429: Too Many Requests'), /ограничила/);
   assert.match(downloadError('HTTP Error 403: Forbidden'), /отказала/);
-  assert.match(downloadError('No supported JavaScript runtime'), /YouTube/);
+  assert.match(downloadError('No supported JavaScript runtime'), /компонент/);
 });
 
 test('Принимает ссылки поддерживаемых платформ', () => {
-  for (const link of ['https://youtu.be/abc', 'https://www.youtube.com/watch?v=abc',
-    'https://www.tiktok.com/@user/video/123', 'https://www.instagram.com/reel/abc/']) {
+  for (const link of ['https://www.tiktok.com/@user/video/123', 'https://www.instagram.com/reel/abc/']) {
     assert.equal(normalizeUrl(link), link);
   }
 });
 test('Сообщает о неподдерживаемой ссылке', () => {
-  for (const link of ['', 'not a link', 'https://example.com/video', 'https://youtube.com.example.org/video'])
+  for (const link of ['', 'not a link', 'https://example.com/video', 'https://youtu.be/abc', 'https://www.youtube.com/watch?v=abc'])
     assert.throws(() => normalizeUrl(link));
 });
 test('Страница и сообщения сервера', async () => {

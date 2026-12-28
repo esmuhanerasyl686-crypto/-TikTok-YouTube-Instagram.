@@ -9,7 +9,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const localTools = path.join(root, 'tools');
 const localYt = path.join(localTools, process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp');
 const localFfmpeg = path.join(localTools, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
-const hosts = ['youtube.com', 'youtu.be', 'tiktok.com', 'instagram.com'];
+const hosts = ['tiktok.com', 'instagram.com'];
 export function normalizeUrl(value) {
   if (typeof value !== 'string' || value.length > 2048) throw new Error('Вставьте ссылку на видео.');
   let url;
@@ -17,7 +17,7 @@ export function normalizeUrl(value) {
   const host = url.hostname.toLowerCase();
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.port ||
       !hosts.some(h => host === h || host.endsWith('.' + h))) {
-    throw new Error('Поддерживаются ссылки TikTok, YouTube и Instagram.');
+    throw new Error('Поддерживаются ссылки TikTok и Instagram.');
   }
   url.hash = '';
   return url.href;
@@ -25,7 +25,7 @@ export function normalizeUrl(value) {
 
 export function downloadError(message) {
   if (/not a bot|confirm you.?re not a bot/i.test(message))
-    return 'YouTube ограничил доступ с сервера сайта. Попробуйте позже. Некоторые видео доступны только при локальном запуске.';
+    return 'Платформа ограничила доступ с сервера сайта. Попробуйте позже.';
   if (/confirm your age|age.restricted|age verification/i.test(message))
     return 'Для этого видео платформа требует подтверждения возраста. Сайт не поддерживает вход.';
   if (/sign in to confirm|login required|log in|login to|authentication|cookies|private video|private account/i.test(message))
@@ -35,7 +35,7 @@ export function downloadError(message) {
   if (/403|forbidden/i.test(message))
     return 'Платформа отказала серверу в доступе к видео. Попробуйте позже или другую общедоступную ссылку.';
   if (/javascript runtime|js runtime|\bejs\b|challenge solver/i.test(message))
-    return 'Не удалось подготовить компонент для YouTube. Администратору нужно проверить обновление сервера.';
+    return 'Не удалось подготовить компонент загрузки. Администратору нужно проверить обновление сервера.';
   if (/ffmpeg|ffprobe/i.test(message))
     return 'Не удалось объединить видео и звук. Попробуйте другое качество.';
   if (/not available|unavailable|removed|does not exist|no video|unsupported url/i.test(message))
