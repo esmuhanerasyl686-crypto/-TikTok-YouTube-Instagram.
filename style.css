@@ -87,3 +87,7 @@ footer{text-align:center;color:#85869c;font-size:12px;padding:26px 20px}
 .bar{height:7px;border-radius:4px}
 .bar.visits{background:var(--violet)}.bar.downloads{background:var(--mint)}
 @media(max-width:500px){.stat-cards{grid-template-columns:1fr}.stats-main{padding-top:18px}}
+.top{gap:12px}
+.top .local,.top .nav-link{margin-left:auto}
+.language-switch{width:auto;min-width:105px;padding:8px 10px;border-radius:18px;font-size:13px;cursor:pointer}
+@media(max-width:480px){.top{padding:0 15px;gap:7px}.top .local{font-size:0;padding:6px}.top .local i{width:7px;height:7px}.language-switch{min-width:88px;padding:7px;font-size:12px}.top .brand{font-size:19px}}

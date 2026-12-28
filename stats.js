@@ -1,3 +1,4 @@
+import './i18n.js';
 const buttons = [...document.querySelectorAll('[data-days]')];
 let selected = 7;
 async function load(days) {

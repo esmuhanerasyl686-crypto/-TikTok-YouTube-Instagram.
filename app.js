@@ -1,3 +1,4 @@
+import './i18n.js';
 const $ = id => document.getElementById(id);
 try {
   let visit = sessionStorage.getItem('video-studio-visit');

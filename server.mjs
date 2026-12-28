@@ -112,7 +112,7 @@ export function createServer() {
       } else { res.writeHead(404); res.end(); }
       return;
     }
-    if (req.method === 'GET' && ['/', '/app.js', '/style.css', '/stats', '/stats.js'].includes(pathname)) {
+    if (req.method === 'GET' && ['/', '/app.js', '/style.css', '/stats', '/stats.js', '/i18n.js'].includes(pathname)) {
       const file = pathname === '/' ? 'index.html' : pathname === '/stats' ? 'stats.html' : pathname.slice(1);
       const type = file.endsWith('.html') ? 'text/html' : file.endsWith('.js') ? 'text/javascript' : 'text/css';
       try { res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' }); res.end(await fs.readFile(path.join(root, file))); }
