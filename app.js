@@ -1,4 +1,9 @@
 const $ = id => document.getElementById(id);
+try {
+  let visit = sessionStorage.getItem('video-studio-visit');
+  if (!visit) { visit = crypto.randomUUID(); sessionStorage.setItem('video-studio-visit', visit); }
+  fetch('/api/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: visit }) }).catch(() => {});
+} catch {}
 const form = $('form'), url = $('url'), status = $('status'), result = $('result');
 let current = '', heights = [];
 function message(text, error = false) {

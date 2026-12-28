@@ -4,8 +4,10 @@ import { promises as fs, createReadStream, existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createStats } from './stats.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
+const stats = createStats(process.env.STATS_DIR || path.join(root, 'data'));
 const localTools = path.join(root, 'tools');
 const localYt = path.join(localTools, process.platform === 'win32' ? 'yt-dlp.exe' : 'yt-dlp');
 const localFfmpeg = path.join(localTools, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
@@ -85,6 +87,15 @@ let active = 0;
 export function createServer() {
   return http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
+    if (req.method === 'GET' && pathname === '/api/stats') {
+      const period = Number(new URL(req.url, 'http://localhost').searchParams.get('period'));
+      json(res, 200, await stats.report(period)); return;
+    }
+    if (req.method === 'POST' && pathname === '/api/visit') {
+      try { const body = await readBody(req); await stats.visit(body.id); json(res, 200, { ok: true }); }
+      catch { json(res, 400, { error: 'Не удалось записать посещение.' }); }
+      return;
+    }
     if (req.method === 'GET' && ['/robots.txt', '/sitemap.xml'].includes(pathname)) {
       let publicUrl;
       try {
@@ -101,8 +112,8 @@ export function createServer() {
       } else { res.writeHead(404); res.end(); }
       return;
     }
-    if (req.method === 'GET' && ['/', '/app.js', '/style.css'].includes(pathname)) {
-      const file = pathname === '/' ? 'index.html' : pathname.slice(1);
+    if (req.method === 'GET' && ['/', '/app.js', '/style.css', '/stats', '/stats.js'].includes(pathname)) {
+      const file = pathname === '/' ? 'index.html' : pathname === '/stats' ? 'stats.html' : pathname.slice(1);
       const type = file.endsWith('.html') ? 'text/html' : file.endsWith('.js') ? 'text/javascript' : 'text/css';
       try { res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' }); res.end(await fs.readFile(path.join(root, file))); }
       catch { res.end(); }
@@ -146,6 +157,7 @@ export function createServer() {
         await new Promise((resolve, reject) => {
           const stream = createReadStream(full);
           stream.on('error', reject);
+          res.once('finish', () => { stats.download().catch(() => {}); });
           res.on('close', () => { stream.destroy(); resolve(); });
           stream.pipe(res);
         });

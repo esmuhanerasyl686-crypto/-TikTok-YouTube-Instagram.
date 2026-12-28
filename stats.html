@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Статистика — Video Studio</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/">Video<span class="brand-accent">Studio</span></a><a class="nav-link" href="/">← На главную</a></header>
+<main class="stats-main">
+<section class="panel">
+<div class="step">СТАТИСТИКА</div>
+<h1>Посещения и загрузки</h1>
+<div class="periods" aria-label="Период">
+<button data-days="1">Сегодня</button><button data-days="7" aria-pressed="true">Неделя</button><button data-days="30">30 дней</button>
+</div>
+<div class="stat-cards">
+<article><span>Посетители (примерно)</span><strong id="visitors">—</strong></article>
+<article><span>Передано файлов</span><strong id="downloads">—</strong></article>
+</div>
+<h2>По дням</h2>
+<div id="chart" class="stats-chart"></div>
+<p class="stats-note">Даты по UTC. Посетители считаются по сессиям браузера. Переданные файлы включают видео и MP3.</p>
+<p id="stats-status" role="status"></p>
+</section>
+</main>
+<script type="module" src="/stats.js"></script>
+</body></html>
